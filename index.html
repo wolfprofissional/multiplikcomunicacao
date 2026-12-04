@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multiplik · Gestão OOH</title>
+<style>
+:root{
+  --bg:#f5f3ef; --card:#ffffff; --ink:#17171a; --muted:#6f6c66; --line:#e7e3dc;
+  --accent:#ff5a1f; --accent-soft:#fff0e9;
+  --ok:#14936b; --ok-soft:#e5f5ef; --free:#2f6fe4; --free-soft:#e8effd;
+  --warn:#c98a06; --warn-soft:#fdf3dc; --bad:#d23b3b; --bad-soft:#fde9e9; --gray-soft:#efede9;
+  --r:18px; --shadow:0 1px 2px rgba(20,20,20,.04),0 8px 24px rgba(20,20,20,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:ui-sans-serif,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px 80px}
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(245,243,239,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top{max-width:1240px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:18px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--ink);display:grid;place-items:center;color:#fff;font-weight:900}
+.logo span{color:var(--accent)}
+.brand small{display:block;font-weight:500;color:var(--muted);font-size:12px;letter-spacing:0}
+nav{display:flex;gap:4px;background:#ebe8e2;padding:4px;border-radius:999px;margin-left:auto;overflow-x:auto}
+nav button{border:0;background:none;padding:8px 16px;border-radius:999px;cursor:pointer;font-weight:600;color:var(--muted);white-space:nowrap}
+nav button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.menu{position:relative}
+.icon-btn{border:1px solid var(--line);background:var(--card);width:38px;height:38px;border-radius:12px;cursor:pointer;display:grid;place-items:center}
+.drop{position:absolute;right:0;top:46px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;min-width:230px;display:none}
+.drop.open{display:block}
+.drop button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:10px;cursor:pointer}
+.drop button:hover{background:var(--bg)}
+/* layout */
+h1{font-size:30px;letter-spacing:-.03em;font-weight:800;margin:28px 0 4px}
+.sub{color:var(--muted);margin-bottom:22px}
+.grid{display:grid;gap:14px}
+.k4{grid-template-columns:repeat(4,1fr)}
+.k2{grid-template-columns:1.4fr 1fr}
+@media(max-width:900px){.k4{grid-template-columns:repeat(2,1fr)}.k2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+.kpi .lbl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.kpi .val{font-size:32px;font-weight:800;letter-spacing:-.03em;margin-top:6px}
+.kpi .hint{font-size:13px;color:var(--muted);margin-top:2px}
+.kpi.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.kpi.dark .lbl,.kpi.dark .hint{color:#b5b2ac}
+.kpi.dark .val{color:#fff}
+.section-t{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px}
+.section-t h3{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.mt{margin-top:14px}
+.bar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--gray-soft)}
+.bar i{display:block;height:100%}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--muted)}
+.legend b{color:var(--ink)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+/* pills */
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.s-Ocupado{background:var(--ok-soft);color:var(--ok)}
+.s-Disponível{background:var(--free-soft);color:var(--free)}
+.s-Manutenção{background:var(--warn-soft);color:var(--warn)}
+.s-Em-construção{background:var(--accent-soft);color:var(--accent)}
+.s-Inativo{background:var(--gray-soft);color:var(--muted)}
+.m-Aberta{background:var(--bad-soft);color:var(--bad)}
+.m-Agendada{background:var(--warn-soft);color:var(--warn)}
+.m-Concluída{background:var(--ok-soft);color:var(--ok)}
+.m-Cancelada{background:var(--gray-soft);color:var(--muted)}
+/* alerts */
+.alert{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--bg);margin-bottom:8px;cursor:pointer;border:1px solid transparent}
+.alert:hover{border-color:var(--line)}
+.alert .n{font-weight:800;font-size:20px;min-width:34px}
+.alert.red .n{color:var(--bad)} .alert.yel .n{color:var(--warn)} .alert.blu .n{color:var(--free)}
+.alert p{font-size:13px;color:var(--muted)}
+.alert strong{display:block;font-size:14px}
+.empty-ok{padding:14px;border-radius:14px;background:var(--ok-soft);color:var(--ok);font-weight:600}
+/* list rows */
+.rank{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.rank:last-child{border:0}
+.rank .nm{flex:1;font-weight:600}
+.rank .ct{color:var(--muted);font-size:13px}
+.rank .mini{width:90px;height:6px;background:var(--gray-soft);border-radius:9px;overflow:hidden}
+.rank .mini i{display:block;height:100%;background:var(--ink)}
+/* toolbar */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.search{flex:1;min-width:220px;position:relative}
+.search input{width:100%;padding:12px 14px 12px 40px;border:1px solid var(--line);border-radius:14px;background:var(--card);outline:none}
+.search input:focus{border-color:var(--ink)}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.5}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);padding:8px 13px;border-radius:999px;cursor:pointer;font-weight:600;font-size:13.5px;color:var(--muted)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip .c{opacity:.6;margin-left:4px}
+.btn{border:0;background:var(--ink);color:#fff;padding:11px 18px;border-radius:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn.acc{background:var(--accent)}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:var(--bad-soft);color:var(--bad)}
+.btn:hover{filter:brightness(1.08)}
+/* table */
+.tbl{width:100%;border-collapse:separate;border-spacing:0}
+.tbl th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:700;cursor:pointer;user-select:none;white-space:nowrap}
+.tbl td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr.row{cursor:pointer;transition:background .12s}
+.tbl tr.row:hover td{background:#faf9f6}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl .cod{font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.tbl .pt{font-weight:600}
+.tbl .city{font-size:12.5px;color:var(--muted)}
+.muted{color:var(--muted)}
+.show-m{display:none}
+.neg{color:var(--bad)} .pos{color:var(--ok)}
+.table-card{padding:6px 8px;overflow-x:auto}
+.foot{display:flex;justify-content:space-between;padding:12px;color:var(--muted);font-size:13px}
+/* mobile cards for points */
+@media(max-width:760px){
+  .tbl.resp thead{display:none}
+  .show-m{display:block!important}
+  .tbl.resp tr.row{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;padding:12px 6px;border-bottom:1px solid var(--line)}
+  .tbl.resp td{border:0;padding:0}
+  .tbl.resp td.hide-m{display:none}
+  .tbl.resp td.cod{grid-row:span 2}
+  .tbl.resp td.st{grid-column:3;grid-row:1}
+  .tbl.resp td.lc{grid-column:3;grid-row:2;text-align:right}
+  h1{font-size:24px}
+  .kpi .val{font-size:26px}
+  nav{order:3;width:100%;margin-left:0}
+}
+/* drawer */
+.overlay{position:fixed;inset:0;background:rgba(15,15,18,.35);z-index:40;opacity:0;pointer-events:none;transition:.2s}
+.overlay.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--card);z-index:50;transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(0,0,0,.12)}
+.drawer.open{transform:none}
+.d-head{padding:20px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.d-head h2{font-size:20px;letter-spacing:-.02em}
+.d-body{padding:20px 22px;overflow-y:auto;flex:1}
+.d-foot{padding:16px 22px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:space-between}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fgrid .full{grid-column:1/-1}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+label.f input,label.f select,label.f textarea{text-transform:none;letter-spacing:0;font-weight:500;font-size:15px;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff;outline:none;width:100%}
+label.f input:focus,label.f select:focus,label.f textarea:focus{border-color:var(--ink)}
+.f-sec{font-size:13px;font-weight:800;margin:22px 0 10px;display:flex;align-items:center;gap:8px}
+.f-sec:first-child{margin-top:0}
+.calc{background:var(--bg);border-radius:14px;padding:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.calc div{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.calc b{display:block;font-size:18px;color:var(--ink);text-transform:none;letter-spacing:-.01em;margin-top:2px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 11px;cursor:pointer;font-weight:600;font-size:13.5px}
+.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* finance chart */
+.chart{display:flex;align-items:flex-end;gap:10px;height:220px;padding-top:10px}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;min-width:0}
+.chart .bars{display:flex;gap:3px;align-items:flex-end;height:100%;width:100%;justify-content:center}
+.chart .bars i{display:block;width:42%;max-width:22px;border-radius:6px 6px 2px 2px;min-height:2px}
+.chart .m{font-size:11.5px;color:var(--muted);font-weight:700}
+/* structures */
+.est-in{width:90px;border:1px solid var(--line);border-radius:10px;padding:7px 9px;text-align:right;background:#fff}
+.est-in.wide{width:100%;text-align:left}
+.total-big{font-size:28px;font-weight:800;letter-spacing:-.03em}
+/* toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(30px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;opacity:0;transition:.25s;z-index:60;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.view{display:none}.view.on{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ring{position:relative;width:64px;height:64px;float:right;margin-top:-6px}
+.ring svg{transform:rotate(-90deg)}
+.x{border:0;background:var(--bg);width:36px;height:36px;border-radius:10px;cursor:pointer;font-size:18px}
+.tip{background:var(--accent-soft);color:#a33a0f;border-radius:14px;padding:12px 14px;font-size:13.5px;margin-bottom:14px}
+@media print{header,.toolbar,.btn{display:none!important}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand"><div class="logo">M<span>.</span></div><div>Multiplik<small>Gestão de Mídia OOH</small></div></div>
+    <nav id="nav">
+      <button data-v="painel" class="on">Painel</button>
+      <button data-v="pontos">Pontos</button>
+      <button data-v="manut">Manutenção</button>
+      <button data-v="fin">Financeiro</button>
+      <button data-v="est">Estruturas</button>
+    </nav>
+    <div class="menu">
+      <button class="icon-btn" id="menuBtn" title="Mais opções">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+      </button>
+      <div class="drop" id="drop">
+        <button onclick="exportBackup()">⬇️ Baixar backup (arquivo)</button>
+        <button onclick="document.getElementById('imp').click()">⬆️ Restaurar backup</button>
+        <button onclick="exportCSV()">📊 Exportar pontos p/ Excel (CSV)</button>
+        <button onclick="window.print()">🖨️ Imprimir esta tela</button>
+        <button onclick="resetData()" style="color:var(--bad)">↺ Voltar aos dados da planilha</button>
+      </div>
+      <input type="file" id="imp" accept=".json" hidden>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- PAINEL -->
+<section class="view on" id="v-painel">
+  <h1 id="hello">Bom dia, Paulo</h1>
+  <p class="sub" id="today"></p>
+  <div class="grid k4" id="kpiOps"></div>
+  <div class="grid k4 mt" id="kpiFin"></div>
+  <div class="grid k2 mt">
+    <div class="card">
+      <div class="section-t"><h3>Situação dos pontos</h3><span class="muted" id="totPts"></span></div>
+      <div class="bar" id="statusBar"></div>
+      <div class="legend" id="statusLeg"></div>
+      <div class="section-t mt" style="margin-top:26px"><h3>Pontos livres para vender</h3><button class="btn ghost" onclick="goPontos('Disponível')">Ver todos</button></div>
+      <div id="freeList"></div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="section-t"><h3>Precisa da sua atenção</h3></div>
+        <div id="alerts"></div>
+      </div>
+      <div class="card mt">
+        <div class="section-t"><h3>Maiores anunciantes</h3><span class="muted">por nº de pontos</span></div>
+        <div id="topAds"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PONTOS -->
+<section class="view" id="v-pontos">
+  <h1>Pontos & Contratos</h1>
+  <p class="sub">Clique em qualquer ponto para editar. Custo, lucro e margem são calculados sozinhos.</p>
+  <div class="toolbar">
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" placeholder="Buscar ponto, anunciante, código…">
+    </div>
+    <button class="btn acc" onclick="openPoint()">＋ Novo ponto</button>
+  </div>
+  <div class="toolbar"><div class="chips" id="chips"></div><div class="chips" id="cityChips" style="margin-left:auto"></div></div>
+  <div class="card table-card">
+    <table class="tbl resp" id="ptTbl">
+      <thead><tr>
+        <th data-s="cod">Cód</th><th data-s="ponto">Ponto</th><th data-s="anunciante">Anunciante</th><th data-s="status">Status</th>
+        <th data-s="fim" class="hide-m">Contrato até</th><th data-s="custo" class="num">Custo</th><th data-s="locacao" class="num">Locação</th><th data-s="lucro" class="num">Lucro</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="foot" id="ptFoot"></div>
+  </div>
+</section>
+
+<!-- MANUTENÇÃO -->
+<section class="view" id="v-manut">
+  <h1>Manutenção</h1>
+  <p class="sub">Registre cada serviço. Os dias em aberto contam sozinhos.</p>
+  <div class="toolbar">
+    <div class="chips" id="mChips"></div>
+    <button class="btn acc" style="margin-left:auto" onclick="openManut()">＋ Nova manutenção</button>
+  </div>
+  <div class="card table-card">
+    <table class="tbl" id="mTbl">
+      <thead><tr><th>Abertura</th><th>Ponto</th><th>Serviço</th><th>Responsável</th><th>Status</th><th class="num">Dias</th><th class="num">Custo</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="foot" id="mFoot"></div>
+  </div>
+</section>
+
+<!-- FINANCEIRO -->
+<section class="view" id="v-fin">
+  <h1>Financeiro mensal</h1>
+  <p class="sub">No fim de cada mês, clique em <b>Fechar mês</b> e o resultado fica guardado no histórico.</p>
+  <div class="grid k4" id="finNow"></div>
+  <div class="card mt">
+    <div class="section-t"><h3>Histórico</h3>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <input type="month" id="finMonth" class="est-in" style="width:auto">
+        <button class="btn" onclick="closeMonth()">Fechar mês</button>
+      </div>
+    </div>
+    <div class="chart" id="chart"></div>
+    <div class="legend"><span><i class="dot" style="background:var(--ink)"></i>Faturamento</span><span><i class="dot" style="background:var(--accent)"></i>Custos</span><span><i class="dot" style="background:var(--ok)"></i>Lucro</span></div>
+  </div>
+  <div class="card table-card mt">
+    <table class="tbl" id="fTbl">
+      <thead><tr><th>Competência</th><th class="num">Faturamento</th><th class="num">Aluguel</th><th class="num">Energia</th><th class="num">Impostos</th><th class="num">Outros</th><th class="num">Manutenção</th><th class="num">Lucro</th><th class="num">Margem</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ESTRUTURAS -->
+<section class="view" id="v-est">
+  <h1>Custo de estruturas</h1>
+  <p class="sub">Calculadora de fabricação. Mude quantidade ou preço e o total atualiza na hora.</p>
+  <div class="toolbar">
+    <div class="chips" id="eChips"></div>
+    <button class="btn ghost" style="margin-left:auto" onclick="newFormat()">＋ Novo formato</button>
+  </div>
+  <div class="grid k2">
+    <div class="card table-card"><table class="tbl" id="eTbl"><thead><tr><th>Material</th><th class="num">Qtd</th><th>Un</th><th class="num">Valor un.</th><th class="num">Total</th><th></th></tr></thead><tbody></tbody></table>
+      <div class="foot"><button class="btn ghost" onclick="addItem()">＋ Adicionar material</button></div></div>
+    <div>
+      <div class="card kpi dark"><div class="lbl">Custo total da estrutura</div><div class="val" id="eTotal"></div><div class="hint" id="eName"></div></div>
+      <div class="card mt">
+        <label class="f">Mão de obra (R$)<input type="number" id="eLabor" step="0.01"></label>
+        <div class="calc" style="grid-template-columns:1fr 1fr"><div>Materiais<b id="eMat"></b></div><div>Mão de obra<b id="eLab"></b></div></div>
+        <div class="mt"><button class="btn danger" onclick="delFormat()">Excluir formato</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<div class="overlay" id="ov" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer"><div class="d-head"><h2 id="dTitle"></h2><button class="x" onclick="closeDrawer()">×</button></div><div class="d-body" id="dBody"></div><div class="d-foot" id="dFoot"></div></aside>
+<div class="toast" id="toast"></div>
+
+<script>
+const SEED = {"pontos": [{"cod": "01", "cidade": "Lagoa Santa", "ponto": "Rotatória (Container)", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Coleguim", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "03", "cidade": "Lagoa Santa", "ponto": "Entrada Apoio", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Luli Baby", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "04", "cidade": "Lagoa Santa", "ponto": "Várzea Roberto", "tipo": "Outdoor", "status": "Disponível", "anunciante": "", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "05", "cidade": "Lagoa Santa", "ponto": "Casa Patrícia", "tipo": "Outdoor", "status": "Disponível", "anunciante": "", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "06", "cidade": "Lagoa Santa", "ponto": "Visão Gildásio", "tipo": "Outdoor", "status": "Disponível", "anunciante": "", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "07", "cidade": "Lagoa Santa", "ponto": "Rotatória Santos Dumont", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Palomar", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "08", "cidade": "Lagoa Santa", "ponto": "Vila Maria (Mauri) 1", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Pratique", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "09", "cidade": "Lagoa Santa", "ponto": "Vila Maria (Mauri) 2", "tipo": "Outdoor", "status": "Em construção", "anunciante": "", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "10", "cidade": "Lagoa Santa", "ponto": "Vila Maria - Sentido bairro", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Ultrasom", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "15", "cidade": "Lagoa Santa", "ponto": "Rotatória 2 - Integração 2", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "LED", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "16", "cidade": "Lagoa Santa", "ponto": "Rotatória 2 - Integração 3", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Coleguim", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "18", "cidade": "Lagoa Santa", "ponto": "Rotatória 4 - Integração", "tipo": "Outdoor", "status": "Disponível", "anunciante": "", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "21", "cidade": "Lagoa Santa", "ponto": "Rotatória 2 - Integração", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Evaristo", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "22", "cidade": "Lagoa Santa", "ponto": "Rotória 2 - Integração", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Castelar", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "23", "cidade": "Lagoa Santa", "ponto": "Centro - Josefina Viana", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Luli Baby", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "24", "cidade": "Lagoa Santa", "ponto": "Centro - Josefina Viana", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "m2", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "25", "cidade": "Lagoa Santa", "ponto": "Esquina Pau Comeu", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Maple Bean", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "26", "cidade": "Lagoa Santa", "ponto": "LS - Intercessão Trilhas do Sol", "tipo": "Outdoor", "status": "Disponível", "anunciante": "", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "27", "cidade": "Lagoa Santa", "ponto": "LS - Intercessão Trilhas do Sol", "tipo": "Outdoor", "status": "Disponível", "anunciante": "", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "28", "cidade": "Lagoa Santa", "ponto": "Entrada (Apoio 2)", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Palomar", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "29", "cidade": "Lagoa Santa", "ponto": "Saída (Apoio 2) 2", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "M2", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "30", "cidade": "Lagoa Santa", "ponto": "Estac. Super Nosso 1", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Gladisson", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "31", "cidade": "Lagoa Santa", "ponto": "Estac. Super Nosso 2", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Gladisson", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "32", "cidade": "Lagoa Santa", "ponto": "Estac. Super Nosso 3", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Moutiny", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "33", "cidade": "Lagoa Santa", "ponto": "Estac. Super Nosso 4", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Moutiny", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "34", "cidade": "Lagoa Santa", "ponto": "Entrada (Apoio 2) 2", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Concreta", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "35", "cidade": "Lagoa Santa", "ponto": "Saída (Apoio 2)", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Vimais", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "36", "cidade": "Lagoa Santa", "ponto": "Entrada Pau Comeu", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Loteria", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "37", "cidade": "Lagoa Santa", "ponto": "Saída Pau Comeu", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Loteria", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "38", "cidade": "Lagoa Santa", "ponto": "São Cosme - Sentido Lagoa Santa", "tipo": "Outdoor", "status": "Disponível", "anunciante": "", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "39", "cidade": "Lagoa Santa", "ponto": "São Cosme 2 - Sentido Lagoa Santa", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "M2", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "40", "cidade": "Lagoa Santa", "ponto": "Posto Ipiranga (Amigicos)", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "New Sangritária", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "41", "cidade": "Lagoa Santa", "ponto": "Morro Alto 1 - Sentido BH - 18x6m", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "SOMA", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "42", "cidade": "Lagoa Santa", "ponto": "Morro Alto 2 - Sentido BH - 18x6m", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Castelar", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "43", "cidade": "Lagoa Santa", "ponto": "Morro Alto 3 - Sentido BH - 18x6m", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "GMI", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "44", "cidade": "Lagoa Santa", "ponto": "Entrada Torquette 9x3", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "M2", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "45", "cidade": "Lagoa Santa", "ponto": "MG10 - Wellington - Sentido Confins", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Casa Verde", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "46", "cidade": "Lagoa Santa", "ponto": "MG 424 - CT Galo", "tipo": "Outdoor", "status": "Disponível", "anunciante": "", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "47", "cidade": "Lagoa Santa", "ponto": "Angicos", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Betomix", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "48", "cidade": "Lagoa Santa", "ponto": "Angicos", "tipo": "Outdoor", "status": "Disponível", "anunciante": "", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "49", "cidade": "Lagoa Santa", "ponto": "MG10 Trevo", "tipo": "Outdoor", "status": "Em construção", "anunciante": "", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "51", "cidade": "Lagoa Santa", "ponto": "Vila Maria Sentido Centro", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Evaristo", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "52", "cidade": "Lagoa Santa", "ponto": "Posto Ipiranga (Alphaville)", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Gladisson", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "53", "cidade": "Lagoa Santa", "ponto": "São Cosme - Sentido Lagoa Santa", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Tudor", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "54", "cidade": "Lagoa Santa", "ponto": "MG10 - Unitas - Sentido Confins 3x6", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "GMI", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "55", "cidade": "Lagoa Santa", "ponto": "MG10 - Santa Clara 1 - Sentido BH", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Solum", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "56", "cidade": "Lagoa Santa", "ponto": "MG10 - Santa Clara 2 - Sentido BH", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Casa Verde", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "57", "cidade": "Lagoa Santa", "ponto": "MG10 - Morro Alto 7 - Sentido BH 10x7", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Cristal", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "58", "cidade": "Lagoa Santa", "ponto": "MG10 - Vila Esportiva - Sentido Lagoa Santa", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "INETVIP", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "59", "cidade": "Lagoa Santa", "ponto": "MG10 - Trevo Vespasiano - Sentido BH", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Autobitss", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "60", "cidade": "Lagoa Santa", "ponto": "MG10 - Unitas - Sentido LS", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Plataforma do Carro", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "61", "cidade": "Lagoa Santa", "ponto": "MG10 Unitas 6 - Sentido Lagoa Santa", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Luli Baby", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "62", "cidade": "Lagoa Santa", "ponto": "MG10 - Unitas 8 - Sentido BH", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Adega", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "63", "cidade": "Lagoa Santa", "ponto": "MG10 - Unitas 7 - Sentido Lagoa Santa", "tipo": "Outdoor", "status": "Disponível", "anunciante": "", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "64", "cidade": "Lagoa Santa", "ponto": "MG10 - Unitas 4 - Sentido BH 18x6", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Kondor", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "67", "cidade": "Lagoa Santa", "ponto": "MG10 - Unitas - Sentido Lagoa Santa", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Naim", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "68", "cidade": "Lagoa Santa", "ponto": "MG10 - Unitas - Sentido Lagoa Santa", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Maple Bear", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "69", "cidade": "Lagoa Santa", "ponto": "Av. Dr. Lund - Sentido BH", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Jéssica", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "70", "cidade": "Lagoa Santa", "ponto": "Av. Dr. Lund 2 - Sentido BH", "tipo": "Outdoor", "status": "Disponível", "anunciante": "", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "71", "cidade": "Lagoa Santa", "ponto": "BR 381 - Betim (Naldo) 1 - Sentido BH", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Tudor", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "72", "cidade": "Lagoa Santa", "ponto": "BR 381 - Betim (Naldo) 1 - Sentido Betim", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Tudor", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "73", "cidade": "Lagoa Santa", "ponto": "MG10 - Morro Alto", "tipo": "Outdoor", "status": "Disponível", "anunciante": "", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "74", "cidade": "Lagoa Santa", "ponto": "MG10 - Angicos", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Ary", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "78", "cidade": "Lagoa Santa", "ponto": "Entrada Super Nosso", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Ao Gosto", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "79", "cidade": "Lagoa Santa", "ponto": "LS Rotatória 2 - Integração", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "M2", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "80", "cidade": "Vespasiano", "ponto": "Morro Alto 6x3", "tipo": "Outdoor", "status": "Disponível", "anunciante": "", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "81", "cidade": "Lagoa Santa", "ponto": "MG10 - Morro Alto 5 - Sentido BH - 18x6m", "tipo": "Outdoor", "status": "Em construção", "anunciante": "", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "84", "cidade": "Lagoa Santa", "ponto": "MG10 - Morro Alto 4 - Sentido BH - 18x6m", "tipo": "Outdoor", "status": "Disponível", "anunciante": "", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "85", "cidade": "Lagoa Santa", "ponto": "MG10 - Morro Alto 5 - Sentido BH - 18x6m", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "BR Tractor", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "86", "cidade": "Lagoa Santa", "ponto": "MG10 - Morro Alto 6 - Sentido BH - 18x6m", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "INET VIP", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "87", "cidade": "Lagoa Santa", "ponto": "Ribeirão das Neves - Havai", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Inet Neves", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "88", "cidade": "Lagoa Santa", "ponto": "MG10 - Morro Alto 7 - Sentido BH - 15x6m", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Casa Verde", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "89", "cidade": "Lagoa Santa", "ponto": "Várzea Praça", "tipo": "Outdoor", "status": "Disponível", "anunciante": "", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "90", "cidade": "Lagoa Santa", "ponto": "Trevo Vespasiano - Sentido Confins", "tipo": "Outdoor", "status": "Disponível", "anunciante": "", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "91", "cidade": "Lagoa Santa", "ponto": "Trevo Vespasiano - Sentido Confins", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Genco", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "92", "cidade": "Lagoa Santa", "ponto": "Trevo Vespasiano - Sentido Confins", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Batista", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "93", "cidade": "Lagoa Santa", "ponto": "LS Entrada Apoio - Sentido Saída", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Casa Verde", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "96", "cidade": "Lagoa Santa", "ponto": "LS Amadeus - 6x4", "tipo": "Outdoor", "status": "Disponível", "anunciante": "", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "97", "cidade": "Lagoa Santa", "ponto": "LS Amadeus - 6x4", "tipo": "Outdoor", "status": "Disponível", "anunciante": "", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "98", "cidade": "Lagoa Santa", "ponto": "Estacionamento - EPA - Saída", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Ultrasom", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "101", "cidade": "Lagoa Santa", "ponto": "LS Rotatória JOA CO 1", "tipo": "Outdoor", "status": "Disponível", "anunciante": "", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "102", "cidade": "Lagoa Santa", "ponto": "LS Rotatória JOA CO 2", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Mountinny", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "103", "cidade": "Lagoa Santa", "ponto": "LS Rotatória JOA CO 3", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Coleguium", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "104", "cidade": "Lagoa Santa", "ponto": "LS Rotatória JOA CO 4", "tipo": "Outdoor", "status": "Disponível", "anunciante": "", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}, {"cod": "105", "cidade": "Lagoa Santa", "ponto": "LS Rotatória JOA CO 5", "tipo": "Outdoor", "status": "Ocupado", "anunciante": "Somaquinas", "cobranca": "Mensal", "aluguel": 0, "energia": 0, "imposto": 0, "outros": 0, "locacao": 0, "obs": "", "fim": ""}], "estruturas": [{"nome": "FORMATO 5 x 2,5 m", "itens": [{"material": "Metalon 30x20 #18", "qtd": 6.0, "un": "un", "valor": 41.4}, {"material": "Metalon 60x60 #18", "qtd": 5.0, "un": "un", "valor": 104.88}, {"material": "Metalon 20x20 #18", "qtd": 1.0, "un": "un", "valor": 33.2}, {"material": "Perfil 100x50 #18", "qtd": 4.0, "un": "un", "valor": 132.82}, {"material": "Refletor 100W", "qtd": 2.0, "un": "un", "valor": 28.0}, {"material": "Fio paralelo 2,5mm", "qtd": 12.0, "un": "m", "valor": 3.65}, {"material": "Base foto-timer", "qtd": 1.0, "un": "un", "valor": 27.0}, {"material": "Eletrodo 2,5", "qtd": 2.0, "un": "kg", "valor": 23.48}, {"material": "Areia", "qtd": 0.5, "un": "m³", "valor": 176.0}, {"material": "Brita 0", "qtd": 0.5, "un": "m³", "valor": 220.0}, {"material": "Cimento", "qtd": 1.0, "un": "un", "valor": 35.0}], "mao": 0}, {"nome": "FORMATO 5 x 3 m", "itens": [{"material": "Metalon 30x20 #18", "qtd": 8.0, "un": "un", "valor": 41.4}, {"material": "Metalon 60x60 #18", "qtd": 6.0, "un": "un", "valor": 104.88}, {"material": "Metalon 20x20 #18", "qtd": 1.0, "un": "un", "valor": 33.2}, {"material": "Perfil 100x50 #18", "qtd": 4.0, "un": "un", "valor": 132.82}, {"material": "Refletor 100W", "qtd": 2.0, "un": "un", "valor": 28.0}, {"material": "Fio paralelo 2,5mm", "qtd": 12.0, "un": "m", "valor": 3.65}, {"material": "Base foto-timer", "qtd": 1.0, "un": "un", "valor": 27.0}, {"material": "Eletrodo 2,5", "qtd": 2.0, "un": "kg", "valor": 23.48}, {"material": "Areia", "qtd": 0.5, "un": "m³", "valor": 176.0}, {"material": "Brita 0", "qtd": 0.5, "un": "m³", "valor": 220.0}, {"material": "Cimento", "qtd": 1.0, "un": "un", "valor": 35.0}], "mao": 0}], "manutencoes": [], "historico": []};
+const KEY = 'multiplik-ooh-v1';
+const STATUS = ['Ocupado','Disponível','Manutenção','Em construção','Inativo'];
+const SCOL = {'Ocupado':'var(--ok)','Disponível':'var(--free)','Manutenção':'var(--warn)','Em construção':'var(--accent)','Inativo':'#b9b5ae'};
+const TIPOS = ['Outdoor','Painel Digital / LED','Frontlight','Backlight','Empena'];
+const COBR = ['Mensal','Quinzenal','Semanal','Avulso'];
+const CIDADES = ['Lagoa Santa','Belo Horizonte','Vespasiano','Confins','Ribeirão das Neves','Betim','Outra'];
+const MST = ['Aberta','Agendada','Concluída','Cancelada'];
+const RESP = ['Paulo','Equipe','Terceirizado','Outro'];
+
+let db = load();
+let ui = {status:'Todos', city:'Todas', q:'', sort:'cod', dir:1, mStatus:'Todas', est:0};
+
+function load(){
+  try{ const s = localStorage.getItem(KEY); if(s) return JSON.parse(s);}catch(e){}
+  const d = JSON.parse(JSON.stringify(SEED)); d.historico = d.historico||[]; return d;
+}
+function save(){ try{localStorage.setItem(KEY, JSON.stringify(db));}catch(e){} }
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl = v=>(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const brl0 = v=>(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const pct = v=>isFinite(v)?(v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'—';
+const num = v=>parseFloat(String(v).replace(',','.'))||0;
+const custo = p=>num(p.aluguel)+num(p.energia)+num(p.imposto)+num(p.outros);
+const ativo = p=>p.status==='Ocupado';
+const fat = p=>ativo(p)?num(p.locacao):0;
+const lucro = p=>num(p.locacao)-custo(p);
+const sc = s=>'s-'+String(s).replace(/ /g,'-');
+const fmtD = d=>d?new Date(d+'T12:00').toLocaleDateString('pt-BR'):'';
+const daysTo = d=>Math.round((new Date(d+'T12:00')-new Date(new Date().toDateString()))/864e5);
+const todayISO = ()=>new Date().toISOString().slice(0,10);
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200)}
+
+/* NAV */
+function go(v){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));window.scrollTo({top:0});render();}
+$('#nav').onclick=e=>{if(e.target.dataset.v)go(e.target.dataset.v)};
+$('#menuBtn').onclick=e=>{e.stopPropagation();$('#drop').classList.toggle('open')};
+document.addEventListener('click',()=>$('#drop').classList.remove('open'));
+function goPontos(st){ui.status=st||'Todos';ui.city='Todas';ui.q='';$('#q').value='';go('pontos')}
+
+/* TOTALS */
+function totals(){
+  const P=db.pontos, occ=P.filter(ativo);
+  const sum=(arr,f)=>arr.reduce((a,p)=>a+f(p),0);
+  const f=sum(occ,fat);
+  const c={aluguel:sum(P,p=>num(p.aluguel)),energia:sum(P,p=>num(p.energia)),imposto:sum(occ,p=>num(p.imposto)),outros:sum(P,p=>num(p.outros))};
+  const ct=c.aluguel+c.energia+c.imposto+c.outros;
+  return {total:P.length,occ:occ.length,free:P.filter(p=>p.status==='Disponível').length,f,c,ct,l:f-ct,m:f?(f-ct)/f:NaN};
+}
+
+/* PAINEL */
+function renderPainel(){
+  const h=new Date().getHours();
+  $('#hello').textContent=(h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+', Paulo 👋';
+  $('#today').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const t=totals(), occR=t.total?t.occ/t.total:0, C=2*Math.PI*26;
+  $('#kpiOps').innerHTML=`
+   <div class="card kpi"><div class="lbl">Pontos</div><div class="val">${t.total}</div><div class="hint">cadastrados</div></div>
+   <div class="card kpi" style="cursor:pointer" onclick="goPontos('Ocupado')"><div class="lbl">Ocupados</div><div class="val" style="color:var(--ok)">${t.occ}</div><div class="hint">com anunciante</div></div>
+   <div class="card kpi" style="cursor:pointer" onclick="goPontos('Disponível')"><div class="lbl">Disponíveis</div><div class="val" style="color:var(--free)">${t.free}</div><div class="hint">prontos para vender</div></div>
+   <div class="card kpi"><div class="ring"><svg width="64" height="64"><circle cx="32" cy="32" r="26" fill="none" stroke="#efede9" stroke-width="8"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-occR)}"/></svg></div><div class="lbl">Ocupação</div><div class="val">${pct(occR)}</div><div class="hint">dos pontos</div></div>`;
+  $('#kpiFin').innerHTML=`
+   <div class="card kpi dark"><div class="lbl">Faturamento mensal</div><div class="val">${brl0(t.f)}</div><div class="hint">contratos ativos</div></div>
+   <div class="card kpi"><div class="lbl">Custos dos pontos</div><div class="val">${brl0(t.ct)}</div><div class="hint">aluguel, energia, impostos</div></div>
+   <div class="card kpi"><div class="lbl">Lucro líquido</div><div class="val ${t.l<0?'neg':''}">${brl0(t.l)}</div><div class="hint">por mês</div></div>
+   <div class="card kpi"><div class="lbl">Margem média</div><div class="val">${pct(t.m)}</div><div class="hint">lucro ÷ faturamento</div></div>`;
+  const cnt={};db.pontos.forEach(p=>cnt[p.status]=(cnt[p.status]||0)+1);
+  $('#totPts').textContent=t.total+' pontos';
+  $('#statusBar').innerHTML=STATUS.filter(s=>cnt[s]).map(s=>`<i style="width:${cnt[s]/t.total*100}%;background:${SCOL[s]}" title="${s}"></i>`).join('');
+  $('#statusLeg').innerHTML=STATUS.filter(s=>cnt[s]).map(s=>`<span><i class="dot" style="background:${SCOL[s]}"></i>${s} <b>${cnt[s]}</b></span>`).join('');
+  const free=db.pontos.filter(p=>p.status==='Disponível');
+  $('#freeList').innerHTML=free.slice(0,6).map(p=>`<div class="rank" style="cursor:pointer" onclick="openPoint('${p.cod}')"><span class="pill s-Disponível">${esc(p.cod)}</span><span class="nm">${esc(p.ponto)}</span><span class="ct">${esc(p.cidade)}</span></div>`).join('')+(free.length>6?`<div class="muted" style="padding-top:8px;font-size:13px">+ ${free.length-6} outros</div>`:'')||'<div class="muted">Nenhum ponto livre. 🎉</div>';
+  // alerts
+  const venc=db.pontos.filter(p=>ativo(p)&&p.fim&&daysTo(p.fim)<=30);
+  const semValor=db.pontos.filter(p=>ativo(p)&&!num(p.locacao));
+  const manAb=db.manutencoes.filter(m=>m.status==='Aberta'||m.status==='Agendada');
+  const emMan=db.pontos.filter(p=>p.status==='Manutenção');
+  const al=[];
+  if(venc.length) al.push(`<div class="alert red" onclick="goPontos('Vencendo')"><span class="n">${venc.length}</span><div><strong>Contratos vencendo em 30 dias</strong><p>${venc.slice(0,3).map(p=>esc(p.anunciante)).join(', ')}${venc.length>3?'…':''}</p></div></div>`);
+  if(manAb.length) al.push(`<div class="alert yel" onclick="go('manut')"><span class="n">${manAb.length}</span><div><strong>Manutenções em aberto</strong><p>Toque para ver os serviços pendentes</p></div></div>`);
+  if(emMan.length) al.push(`<div class="alert yel" onclick="goPontos('Manutenção')"><span class="n">${emMan.length}</span><div><strong>Pontos parados em manutenção</strong><p>Sem gerar receita no momento</p></div></div>`);
+  if(semValor.length) al.push(`<div class="alert blu" onclick="goPontos('Sem valor')"><span class="n">${semValor.length}</span><div><strong>Pontos ocupados sem valor de locação</strong><p>Preencha o valor para o faturamento aparecer certinho</p></div></div>`);
+  $('#alerts').innerHTML=al.join('')||'<div class="empty-ok">Tudo em dia por aqui ✓</div>';
+  const ads={};db.pontos.filter(ativo).forEach(p=>{const k=(p.anunciante||'').trim();if(k){const key=k.toLowerCase();ads[key]=ads[key]||{n:k,c:0,v:0};ads[key].c++;ads[key].v+=num(p.locacao)}});
+  const top=Object.values(ads).sort((a,b)=>b.c-a.c||b.v-a.v).slice(0,7), mx=top[0]?.c||1;
+  $('#topAds').innerHTML=top.map(a=>`<div class="rank" style="cursor:pointer" onclick="ui.q='${esc(a.n).replace(/'/g,'')}';ui.status='Todos';$('#q').value=ui.q;go('pontos')"><span class="nm">${esc(a.n)}</span><span class="ct">${a.c} ${a.c>1?'pontos':'ponto'}</span><span class="mini"><i style="width:${a.c/mx*100}%"></i></span></div>`).join('')||'<div class="muted">—</div>';
+}
+
+/* PONTOS */
+function filtered(){
+  const q=ui.q.trim().toLowerCase();
+  return db.pontos.filter(p=>{
+    if(ui.status==='Vencendo'){if(!(ativo(p)&&p.fim&&daysTo(p.fim)<=30))return false}
+    else if(ui.status==='Sem valor'){if(!(ativo(p)&&!num(p.locacao)))return false}
+    else if(ui.status!=='Todos'&&p.status!==ui.status)return false;
+    if(ui.city!=='Todas'&&p.cidade!==ui.city)return false;
+    if(q&&!(p.cod+' '+p.ponto+' '+p.anunciante+' '+p.cidade+' '+p.obs).toLowerCase().includes(q))return false;
+    return true;
+  }).sort((a,b)=>{
+    const k=ui.sort; let x,y;
+    if(k==='custo'){x=custo(a);y=custo(b)}else if(k==='lucro'){x=lucro(a);y=lucro(b)}else if(k==='locacao'){x=num(a.locacao);y=num(b.locacao)}
+    else if(k==='cod'){x=parseInt(a.cod)||0;y=parseInt(b.cod)||0}else{x=(a[k]||'').toLowerCase();y=(b[k]||'').toLowerCase()}
+    return (x>y?1:x<y?-1:0)*ui.dir;
+  });
+}
+function renderPontos(){
+  const cnt={Todos:db.pontos.length};db.pontos.forEach(p=>cnt[p.status]=(cnt[p.status]||0)+1);
+  const extra=['Vencendo','Sem valor'].includes(ui.status)?[ui.status]:[];
+  $('#chips').innerHTML=['Todos',...STATUS.filter(s=>cnt[s]),...extra].map(s=>`<button class="chip ${ui.status===s?'on':''}" data-s="${s}">${s}${cnt[s]!=null?`<span class="c">${cnt[s]}</span>`:''}</button>`).join('');
+  const cities=[...new Set(db.pontos.map(p=>p.cidade).filter(Boolean))];
+  $('#cityChips').innerHTML=cities.length>1?['Todas',...cities].map(c=>`<button class="chip ${ui.city===c?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join(''):'';
+  const rows=filtered();
+  $('#ptTbl tbody').innerHTML=rows.map(p=>{const l=lucro(p),fimD=p.fim?daysTo(p.fim):null;return `<tr class="row" onclick="openPoint('${p.cod}')">
+    <td class="cod">${esc(p.cod)}</td>
+    <td><div class="pt">${esc(p.ponto)}</div><div class="city">${esc(p.cidade)} · ${esc(p.tipo)}</div>${p.anunciante?`<div class="city show-m">👤 ${esc(p.anunciante)}</div>`:''}</td>
+    <td class="hide-m">${p.anunciante?esc(p.anunciante):'<span class="muted">—</span>'}</td>
+    <td class="st"><span class="pill ${sc(p.status)}">${esc(p.status)}</span></td>
+    <td class="hide-m">${p.fim?`<span class="${fimD<=30?'neg':''}">${fmtD(p.fim)}</span>`:'<span class="muted">—</span>'}</td>
+    <td class="num hide-m">${custo(p)?brl0(custo(p)):'<span class="muted">—</span>'}</td>
+    <td class="num lc">${num(p.locacao)?brl0(p.locacao):'<span class="muted">—</span>'}</td>
+    <td class="num hide-m ${l<0?'neg':l>0?'pos':''}">${(num(p.locacao)||custo(p))?brl0(l):'<span class="muted">—</span>'}</td></tr>`}).join('')||`<tr><td colspan="8" class="muted" style="padding:30px;text-align:center">Nenhum ponto encontrado.</td></tr>`;
+  const sf=rows.reduce((a,p)=>a+fat(p),0);
+  $('#ptFoot').innerHTML=`<span>${rows.length} de ${db.pontos.length} pontos</span><span>Faturamento da seleção: <b style="color:var(--ink)">${brl(sf)}</b></span>`;
+}
+$('#chips').onclick=e=>{const b=e.target.closest('[data-s]');if(b){ui.status=b.dataset.s;renderPontos()}};
+$('#cityChips').onclick=e=>{const b=e.target.closest('[data-c]');if(b){ui.city=b.dataset.c;renderPontos()}};
+$('#q').oninput=e=>{ui.q=e.target.value;renderPontos()};
+$('#ptTbl thead').onclick=e=>{const k=e.target.dataset.s;if(!k)return;ui.dir=ui.sort===k?-ui.dir:1;ui.sort=k;renderPontos()};
+
+/* DRAWER */
+function openDrawer(t,body,foot){$('#dTitle').textContent=t;$('#dBody').innerHTML=body;$('#dFoot').innerHTML=foot;$('#ov').classList.add('open');$('#drawer').classList.add('open')}
+function closeDrawer(){$('#ov').classList.remove('open');$('#drawer').classList.remove('open')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+const opt=(arr,v)=>arr.concat(v&&!arr.includes(v)?[v]:[]).map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+
+function nextCod(){const m=Math.max(0,...db.pontos.map(p=>parseInt(p.cod)||0));return String(m+1).padStart(2,'0')}
+function openPoint(cod){
+  const isNew=!cod; const p=isNew?{cod:nextCod(),cidade:'Lagoa Santa',ponto:'',tipo:'Outdoor',status:'Disponível',anunciante:'',cobranca:'Mensal',aluguel:0,energia:0,imposto:0,outros:0,locacao:0,obs:'',inicio:'',fim:''}:db.pontos.find(x=>x.cod===cod);
+  const v=x=>num(x)||'';
+  openDrawer(isNew?'Novo ponto':'Ponto '+p.cod,`
+  <form id="pf" onsubmit="return false">
+   <div class="f-sec">📍 O ponto</div>
+   <div class="fgrid">
+    <label class="f">Código<input name="cod" value="${esc(p.cod)}" required></label>
+    <label class="f">Cidade<select name="cidade">${opt(CIDADES,p.cidade)}</select></label>
+    <label class="f full">Endereço / ponto<input name="ponto" value="${esc(p.ponto)}" placeholder="Ex.: MG10 - Unitas - Sentido BH" required></label>
+    <label class="f">Tipo<select name="tipo">${opt(TIPOS,p.tipo)}</select></label>
+    <label class="f">Cobrança<select name="cobranca">${opt(COBR,p.cobranca)}</select></label>
+   </div>
+   <div class="f-sec">🏷️ Status</div>
+   <div class="seg" id="segSt">${STATUS.map(s=>`<button type="button" class="${s===p.status?'on':''}" data-v="${s}">${s}</button>`).join('')}</div>
+   <input type="hidden" name="status" value="${esc(p.status)}">
+   <div class="f-sec">🤝 Contrato</div>
+   <div class="fgrid">
+    <label class="f full">Anunciante<input name="anunciante" value="${esc(p.anunciante)}" list="adsList" placeholder="Nome do cliente"></label>
+    <label class="f">Início<input type="date" name="inicio" value="${esc(p.inicio||'')}"></label>
+    <label class="f">Vence em<input type="date" name="fim" value="${esc(p.fim||'')}"></label>
+    <label class="f full">Valor da locação (R$/mês)<input type="number" step="0.01" name="locacao" value="${v(p.locacao)}" placeholder="0,00"></label>
+   </div>
+   <div class="f-sec">💸 Custos mensais</div>
+   <div class="fgrid">
+    <label class="f">Aluguel do ponto<input type="number" step="0.01" name="aluguel" value="${v(p.aluguel)}" placeholder="0,00"></label>
+    <label class="f">Energia / CEMIG<input type="number" step="0.01" name="energia" value="${v(p.energia)}" placeholder="0,00"></label>
+    <label class="f">Imposto / nota<input type="number" step="0.01" name="imposto" value="${v(p.imposto)}" placeholder="0,00"></label>
+    <label class="f">Outros<input type="number" step="0.01" name="outros" value="${v(p.outros)}" placeholder="0,00"></label>
+   </div>
+   <div class="calc" id="pcalc"></div>
+   <div class="f-sec">📝 Observações</div>
+   <label class="f"><textarea name="obs" rows="3">${esc(p.obs)}</textarea></label>
+   <datalist id="adsList">${[...new Set(db.pontos.map(x=>x.anunciante).filter(Boolean))].sort().map(a=>`<option value="${esc(a)}">`).join('')}</datalist>
+  </form>`,
+  `${isNew?'<span></span>':`<button class="btn danger" onclick="delPoint('${p.cod}')">Excluir</button>`}<div style="display:flex;gap:8px"><button class="btn ghost" onclick="closeDrawer()">Cancelar</button><button class="btn" onclick="savePoint('${isNew?'':p.cod}')">Salvar</button></div>`);
+  const f=$('#pf');
+  $('#segSt').onclick=e=>{const b=e.target.closest('button');if(!b)return;f.status.value=b.dataset.v;[...$('#segSt').children].forEach(x=>x.classList.toggle('on',x===b))};
+  const upd=()=>{const o=Object.fromEntries(new FormData(f));const c=custo(o),l=num(o.locacao)-c;$('#pcalc').innerHTML=`<div>Custo total<b>${brl(c)}</b></div><div>Lucro<b class="${l<0?'neg':'pos'}">${brl(l)}</b></div><div>Margem<b>${num(o.locacao)?pct(l/num(o.locacao)):'—'}</b></div>`};
+  f.oninput=upd;upd();
+}
+function savePoint(old){
+  const f=$('#pf');const o=Object.fromEntries(new FormData(f));
+  if(!o.ponto.trim()){toast('Informe o nome do ponto');return}
+  ['aluguel','energia','imposto','outros','locacao'].forEach(k=>o[k]=num(o[k]));
+  if(o.cod!==old&&db.pontos.some(p=>p.cod===o.cod)){toast('Já existe um ponto com esse código');return}
+  if(old){const i=db.pontos.findIndex(p=>p.cod===old);db.pontos[i]={...db.pontos[i],...o}}else db.pontos.push(o);
+  save();closeDrawer();render();toast('Ponto salvo ✓');
+}
+function delPoint(cod){if(!confirm('Excluir o ponto '+cod+'?'))return;db.pontos=db.pontos.filter(p=>p.cod!==cod);save();closeDrawer();render();toast('Ponto excluído')}
+
+/* MANUTENÇÃO */
+function renderManut(){
+  const cnt={Todas:db.manutencoes.length};db.manutencoes.forEach(m=>cnt[m.status]=(cnt[m.status]||0)+1);
+  $('#mChips').innerHTML=['Todas',...MST].map(s=>`<button class="chip ${ui.mStatus===s?'on':''}" data-s="${s}">${s}<span class="c">${cnt[s]||0}</span></button>`).join('');
+  const rows=db.manutencoes.filter(m=>ui.mStatus==='Todas'||m.status===ui.mStatus).sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+  $('#mTbl tbody').innerHTML=rows.map(m=>{const p=db.pontos.find(x=>x.cod===m.cod);const end=m.conclusao||todayISO();const d=m.data?Math.max(0,Math.round((new Date(end)-new Date(m.data))/864e5)):'';return `<tr class="row" onclick="openManut('${m.id}')">
+   <td>${fmtD(m.data)}</td><td><div class="pt">${esc(m.cod)} · ${esc(p?p.ponto:'—')}</div></td><td>${esc(m.servico)}</td><td>${esc(m.resp)}</td>
+   <td><span class="pill m-${m.status}">${m.status}</span></td><td class="num">${d}</td><td class="num">${brl(num(m.custo))}</td></tr>`}).join('')||`<tr><td colspan="7" class="muted" style="padding:36px;text-align:center">Nenhuma manutenção registrada ainda.<br><br><button class="btn acc" onclick="openManut()">＋ Registrar a primeira</button></td></tr>`;
+  const tot=rows.reduce((a,m)=>a+num(m.custo),0);
+  $('#mFoot').innerHTML=`<span>${rows.length} registros</span><span>Custo total: <b style="color:var(--ink)">${brl(tot)}</b></span>`;
+}
+$('#mChips').onclick=e=>{const b=e.target.closest('[data-s]');if(b){ui.mStatus=b.dataset.s;renderManut()}};
+function openManut(id){
+  const isNew=!id;const m=isNew?{id:'m'+Date.now(),data:todayISO(),cod:'',servico:'',resp:'Paulo',status:'Aberta',custo:0,conclusao:'',obs:''}:db.manutencoes.find(x=>x.id===id);
+  openDrawer(isNew?'Nova manutenção':'Manutenção',`<form id="mf" onsubmit="return false"><div class="fgrid">
+   <label class="f">Data de abertura<input type="date" name="data" value="${m.data}"></label>
+   <label class="f">Responsável<select name="resp">${opt(RESP,m.resp)}</select></label>
+   <label class="f full">Ponto<select name="cod"><option value="">Selecione…</option>${db.pontos.slice().sort((a,b)=>(parseInt(a.cod)||0)-(parseInt(b.cod)||0)).map(p=>`<option value="${esc(p.cod)}" ${p.cod===m.cod?'selected':''}>${esc(p.cod)} · ${esc(p.ponto)}</option>`).join('')}</select></label>
+   <label class="f full">Problema / serviço<input name="servico" value="${esc(m.servico)}" placeholder="Ex.: troca de refletor, lona rasgada…"></label>
+   <label class="f">Status<select name="status">${opt(MST,m.status)}</select></label>
+   <label class="f">Custo (R$)<input type="number" step="0.01" name="custo" value="${num(m.custo)||''}"></label>
+   <label class="f">Data de conclusão<input type="date" name="conclusao" value="${m.conclusao||''}"></label>
+   <label class="f full">Observações<textarea name="obs" rows="3">${esc(m.obs)}</textarea></label></div></form>`,
+  `${isNew?'<span></span>':`<button class="btn danger" onclick="delManut('${m.id}')">Excluir</button>`}<div style="display:flex;gap:8px"><button class="btn ghost" onclick="closeDrawer()">Cancelar</button><button class="btn" onclick="saveManut('${m.id}',${isNew})">Salvar</button></div>`);
+}
+function saveManut(id,isNew){
+  const o=Object.fromEntries(new FormData($('#mf')));o.id=id;o.custo=num(o.custo);
+  if(!o.cod){toast('Selecione o ponto');return}
+  if(o.status==='Concluída'&&!o.conclusao)o.conclusao=todayISO();
+  if(isNew)db.manutencoes.push(o);else{const i=db.manutencoes.findIndex(m=>m.id===id);db.manutencoes[i]=o}
+  save();closeDrawer();render();toast('Manutenção salva ✓');
+}
+function delManut(id){if(!confirm('Excluir esta manutenção?'))return;db.manutencoes=db.manutencoes.filter(m=>m.id!==id);save();closeDrawer();render()}
+
+/* FINANCEIRO */
+const monthLbl=c=>{const [y,m]=c.split('-');return new Date(y,m-1,1).toLocaleDateString('pt-BR',{month:'short',year:'2-digit'}).replace('.','')};
+function manutMes(c){return db.manutencoes.filter(m=>m.status!=='Cancelada'&&((m.conclusao||m.data)||'').slice(0,7)===c).reduce((a,m)=>a+num(m.custo),0)}
+function renderFin(){
+  const t=totals(), c=$('#finMonth').value||todayISO().slice(0,7);
+  if(!$('#finMonth').value)$('#finMonth').value=c;
+  const mm=manutMes(c);
+  $('#finNow').innerHTML=`
+   <div class="card kpi dark"><div class="lbl">Faturamento atual</div><div class="val">${brl0(t.f)}</div><div class="hint">${t.occ} contratos ativos</div></div>
+   <div class="card kpi"><div class="lbl">Custos fixos</div><div class="val">${brl0(t.ct)}</div><div class="hint">Aluguel ${brl0(t.c.aluguel)} · Energia ${brl0(t.c.energia)}</div></div>
+   <div class="card kpi"><div class="lbl">Manutenção no mês</div><div class="val">${brl0(mm)}</div><div class="hint">${monthLbl(c)}</div></div>
+   <div class="card kpi"><div class="lbl">Resultado previsto</div><div class="val ${t.l-mm<0?'neg':'pos'}">${brl0(t.l-mm)}</div><div class="hint">margem ${pct(t.f?(t.l-mm)/t.f:NaN)}</div></div>`;
+  const H=db.historico.slice().sort((a,b)=>a.comp.localeCompare(b.comp));
+  const last=H.slice(-12), mx=Math.max(1,...last.map(h=>Math.max(h.fat,h.custos)));
+  $('#chart').innerHTML=last.length?last.map(h=>`<div class="col"><div class="bars"><i style="height:${h.fat/mx*100}%;background:var(--ink)" title="Faturamento ${brl(h.fat)}"></i><i style="height:${h.custos/mx*100}%;background:var(--accent)" title="Custos ${brl(h.custos)}"></i><i style="height:${Math.max(0,h.lucro)/mx*100}%;background:var(--ok)" title="Lucro ${brl(h.lucro)}"></i></div><span class="m">${monthLbl(h.comp)}</span></div>`).join(''):'<div class="muted" style="margin:auto;text-align:center">O gráfico aparece depois do primeiro mês fechado.</div>';
+  $('#fTbl tbody').innerHTML=H.slice().reverse().map(h=>`<tr><td><b>${monthLbl(h.comp)}</b></td><td class="num">${brl(h.fat)}</td><td class="num">${brl(h.aluguel)}</td><td class="num">${brl(h.energia)}</td><td class="num">${brl(h.imposto)}</td><td class="num">${brl(h.outros)}</td><td class="num">${brl(h.manut)}</td><td class="num ${h.lucro<0?'neg':'pos'}"><b>${brl(h.lucro)}</b></td><td class="num">${pct(h.fat?h.lucro/h.fat:NaN)}</td><td class="num"><button class="x" title="Remover" onclick="delMonth('${h.comp}')">×</button></td></tr>`).join('')||`<tr><td colspan="10" class="muted" style="padding:30px;text-align:center">Nenhum mês fechado ainda.</td></tr>`;
+}
+$('#finMonth').onchange=renderFin;
+function closeMonth(){
+  const c=$('#finMonth').value; if(!c)return; const t=totals(), mm=manutMes(c);
+  if(db.historico.some(h=>h.comp===c)&&!confirm(monthLbl(c)+' já foi fechado. Substituir?'))return;
+  db.historico=db.historico.filter(h=>h.comp!==c);
+  db.historico.push({comp:c,fat:t.f,aluguel:t.c.aluguel,energia:t.c.energia,imposto:t.c.imposto,outros:t.c.outros,manut:mm,custos:t.ct+mm,lucro:t.l-mm});
+  save();renderFin();toast('Mês '+monthLbl(c)+' fechado ✓');
+}
+function delMonth(c){if(!confirm('Remover '+monthLbl(c)+' do histórico?'))return;db.historico=db.historico.filter(h=>h.comp!==c);save();renderFin()}
+
+/* ESTRUTURAS */
+function renderEst(){
+  if(!db.estruturas.length){db.estruturas.push({nome:'Novo formato',itens:[],mao:0})}
+  ui.est=Math.min(ui.est,db.estruturas.length-1);
+  $('#eChips').innerHTML=db.estruturas.map((e,i)=>`<button class="chip ${i===ui.est?'on':''}" data-i="${i}">${esc(e.nome)}</button>`).join('');
+  const e=db.estruturas[ui.est];
+  $('#eTbl tbody').innerHTML=e.itens.map((it,i)=>`<tr>
+   <td><input class="est-in wide" data-i="${i}" data-k="material" value="${esc(it.material)}"></td>
+   <td class="num"><input class="est-in" type="number" step="0.01" data-i="${i}" data-k="qtd" value="${it.qtd}" style="width:70px"></td>
+   <td><input class="est-in" data-i="${i}" data-k="un" value="${esc(it.un)}" style="width:52px;text-align:left"></td>
+   <td class="num"><input class="est-in" type="number" step="0.01" data-i="${i}" data-k="valor" value="${it.valor}"></td>
+   <td class="num"><b data-t="${i}">${brl(num(it.qtd)*num(it.valor))}</b></td>
+   <td class="num"><button class="x" onclick="delItem(${i})">×</button></td></tr>`).join('');
+  $('#eLabor').value=num(e.mao)||'';
+  estTotals();
+}
+function estTotals(){const e=db.estruturas[ui.est];const m=e.itens.reduce((a,it)=>a+num(it.qtd)*num(it.valor),0);$('#eTotal').textContent=brl(m+num(e.mao));$('#eName').textContent='Placa '+e.nome;$('#eMat').textContent=brl(m);$('#eLab').textContent=brl(num(e.mao))}
+$('#eChips').onclick=ev=>{const b=ev.target.closest('[data-i]');if(b){ui.est=+b.dataset.i;renderEst()}};
+$('#eTbl').oninput=ev=>{const t=ev.target;if(t.dataset.k==null)return;const it=db.estruturas[ui.est].itens[+t.dataset.i];it[t.dataset.k]=['qtd','valor'].includes(t.dataset.k)?num(t.value):t.value;const tc=document.querySelector(`[data-t="${t.dataset.i}"]`);if(tc)tc.textContent=brl(num(it.qtd)*num(it.valor));save();estTotals()};
+$('#eLabor').oninput=ev=>{db.estruturas[ui.est].mao=num(ev.target.value);save();estTotals()};
+function addItem(){db.estruturas[ui.est].itens.push({material:'',qtd:1,un:'un',valor:0});save();renderEst();const ins=document.querySelectorAll('#eTbl input.wide');ins[ins.length-1]?.focus()}
+function delItem(i){db.estruturas[ui.est].itens.splice(i,1);save();renderEst()}
+function newFormat(){const n=prompt('Nome do formato (ex.: 9 x 3 m):');if(!n)return;const base=db.estruturas[ui.est];db.estruturas.push({nome:'FORMATO '+n,itens:base?JSON.parse(JSON.stringify(base.itens)):[],mao:0});ui.est=db.estruturas.length-1;save();renderEst();toast('Formato criado a partir do atual')}
+function delFormat(){if(db.estruturas.length<2){toast('Mantenha ao menos um formato');return}if(!confirm('Excluir este formato?'))return;db.estruturas.splice(ui.est,1);ui.est=0;save();renderEst()}
+
+/* BACKUP */
+function download(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function exportBackup(){download('multiplik-backup-'+todayISO()+'.json',JSON.stringify(db,null,1),'application/json');toast('Backup baixado ✓')}
+function exportCSV(){
+  const h=['COD','Cidade','Ponto','Tipo','Status','Anunciante','Cobrança','Início','Vencimento','Aluguel','Energia','Imposto','Outros','Custo Total','Locação','Lucro','Margem','Observações'];
+  const n=v=>String((+v||0).toFixed(2)).replace('.',',');
+  const rows=db.pontos.map(p=>[p.cod,p.cidade,p.ponto,p.tipo,p.status,p.anunciante,p.cobranca,fmtD(p.inicio),fmtD(p.fim),n(p.aluguel),n(p.energia),n(p.imposto),n(p.outros),n(custo(p)),n(p.locacao),n(lucro(p)),num(p.locacao)?n(lucro(p)/num(p.locacao)*100)+'%':'',p.obs]);
+  download('multiplik-pontos-'+todayISO()+'.csv','﻿'+[h,...rows].map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv');
+}
+$('#imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.pontos)throw 0;d.manutencoes=d.manutencoes||[];d.historico=d.historico||[];d.estruturas=d.estruturas||[];db=d;save();render();toast('Backup restaurado ✓')}catch(x){alert('Arquivo inválido.')}};r.readAsText(f);e.target.value=''};
+function resetData(){if(!confirm('Isso apaga tudo que foi alterado aqui e volta aos dados originais da planilha. Continuar?'))return;localStorage.removeItem(KEY);db=load();render();toast('Dados restaurados')}
+
+function render(){const v=document.querySelector('.view.on').id;({'v-painel':renderPainel,'v-pontos':renderPontos,'v-manut':renderManut,'v-fin':renderFin,'v-est':renderEst})[v]()}
+render();
+</script>
+</body>
+</html>
